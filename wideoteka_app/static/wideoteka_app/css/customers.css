@@ -1,0 +1,90 @@
+.records-page {
+  --records-ink: #19352c;
+  --records-green: #176448;
+  --records-line: #dbe9e1;
+  max-width: 1440px;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  color: var(--records-ink);
+}
+body:has(.records-page) { background-color: #f3f8f5; }
+.records-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  border-radius: 1rem;
+  padding: clamp(1.4rem, 3.5vw, 2.75rem);
+  background: linear-gradient(125deg, #103f30, #217453);
+  color: #fff;
+}
+.records-header h1 { margin: 0; font-weight: 750; letter-spacing: -.045em; }
+.records-panel {
+  min-width: 0;
+  margin-top: 1rem;
+  padding: clamp(.85rem, 2vw, 1.4rem);
+  border: 1px solid var(--records-line);
+  border-radius: .9rem;
+  background: #fff;
+  box-shadow: 0 3px 10px #173d2d08;
+}
+.records-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-bottom: 1rem;
+}
+.records-panel-header h2 { margin: 0; font-size: 1.18rem; font-weight: 700; }
+.records-toolbar { display: flex; flex-wrap: wrap; gap: .5rem; }
+.records-toolbar .btn:disabled { opacity: .55; }
+.records-page .table { width: 100%; color: var(--records-ink); }
+.records-page .table thead th { background: #eaf5ee; color: var(--records-green); white-space: nowrap; }
+.records-page .table th, .records-page .table td { padding: .75rem .65rem; }
+.records-page .table tbody tr[data-customer-id],
+.records-page #table_2 tbody tr:has(td:nth-child(2)) { cursor: pointer; }
+.records-page table.dataTable tbody tr.selected > * {
+  box-shadow: none;
+  background: #d8f0e3;
+  color: #103f30;
+}
+.records-page tbody tr.selected td:first-child { border-inline-start: 3px solid #217453; }
+.records-page .table-responsive > .table { margin-bottom: 0; }
+.records-page .dt-container .dt-search input,
+.records-page .dt-container .dt-length select {
+  border: 1px solid #aebfb5;
+  border-radius: .5rem;
+  padding: .35rem .55rem;
+}
+.records-page #rental_status:empty { display: none; }
+.records-form-page { max-width: 960px; }
+.records-form-panel { padding: clamp(1rem, 3vw, 2rem); }
+.record-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem; }
+.record-fields > div { min-width: 0; }
+.record-fields > div > label { display: block; margin-bottom: .35rem; font-weight: 650; }
+.record-fields > div > input:not([type="checkbox"]),
+.record-fields > div > select,
+.record-fields .input-group .form-control {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: .45rem .65rem;
+  border: 1px solid #aebfb5;
+  border-radius: .5rem;
+  background-color: #fff;
+  color: var(--records-ink);
+}
+.record-fields .input-group input.form-control { width: 1%; }
+.record-fields input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: #217453; }
+.record-fields input:focus-visible, .record-fields select:focus-visible,
+.records-page .dt-search input:focus-visible, .records-page .dt-length select:focus-visible {
+  outline: 2px solid #217453;
+  outline-offset: 2px;
+}
+.record-fields .errorlist { margin: 0 0 .4rem; padding-left: 1.2rem; color: #922724; }
+.record-fields > .errorlist { grid-column: 1 / -1; }
+.record-fields .helptext { color: #475d52; font-size: .9rem; }
+.record-form-actions { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--records-line); }
+@media (max-width: 620px) {
+  .record-fields { grid-template-columns: minmax(0, 1fr); }
+}

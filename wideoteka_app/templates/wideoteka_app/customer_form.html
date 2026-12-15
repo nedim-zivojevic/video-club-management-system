@@ -1,0 +1,15 @@
+{% extends "wideoteka_app/record_form.html" %}
+{% block record_title %}{% if button_text == "Edit" %}Edit customer{% elif button_text == "Delete" %}Delete customer{% else %}New customer{% endif %}{% endblock %}
+{% block javascript %}
+<script>
+  document.getElementById("return_home").addEventListener("click", function (event) {
+      const name = document.getElementById("id_name").value;
+      if (name) {
+          event.preventDefault();
+          const url = new URL(this.href);
+          url.searchParams.set("search_term", name);
+          window.location.assign(url);
+      }
+  });
+</script>
+{% endblock %}

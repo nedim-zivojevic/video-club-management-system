@@ -1,0 +1,19 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: django\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en\n"
+
+msgid "Midnight"
+msgstr "00:00"
+
+msgid "6 a.m."
+msgstr "06:00"
+
+msgid "Noon"
+msgstr "12:00"
+
+msgid "6 p.m."
+msgstr "18:00"

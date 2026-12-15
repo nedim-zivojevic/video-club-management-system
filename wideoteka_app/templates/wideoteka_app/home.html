@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% load static %}
+{% block styles %}
+<link rel="stylesheet" href="{% static 'wideoteka_app/css/customers.css' %}">
+{% endblock %}
+{% block content %}
+<main class="records-page container-fluid">
+  <header class="records-header">
+    <h1>Customers</h1>
+    {% if perms.wideoteka_app.add_customer %}<a class="btn btn-light" href="{% url 'create_customer' 0 %}"><i class="fa fa-plus" aria-hidden="true"></i> New customer</a>{% endif %}
+  </header>
+  <section class="records-panel" aria-labelledby="customer_table_title">
+    <div class="records-panel-header">
+      <h2 id="customer_table_title">Customer directory</h2>
+      <div class="records-toolbar">
+        {% if perms.wideoteka_app.change_customer %}<button id="edit_customer" type="button" class="btn btn-outline-success"{% if not selected_customer %} disabled{% endif %}><i class="fa fa-pencil" aria-hidden="true"></i> Edit customer</button>{% endif %}
+        {% if perms.wideoteka_app.delete_customer %}<button id="delete_customer" type="button" class="btn btn-outline-danger"{% if not selected_customer or selected_customer.has_rentals %} disabled{% endif %}><i class="fa fa-trash-o" aria-hidden="true"></i> Delete customer</button>{% endif %}
+      </div>
+    </div>
+    <div class="table-responsive">
+    <table id="table_1" class="table table-bordered table-hover" data-search-term="{{ search_term }}">
+    
+        <thead>
+            <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Code</th>
+                <th scope="col">Name</th>
+                <th scope="col">Date of birth</th>
+                <th scope="col">Address</th>
+                <th scope="col">City</th>
+            </tr>
+        </thead>
+        <tbody id="tbody1">
+            {% for customer in customers %}
+            <tr data-customer-id="{{ customer.pk }}" data-has-rentals="{{ customer.has_rentals|yesno:'true,false' }}"{% if customer == selected_customer %} class="selected"{% endif %}>
+                
+                <td>{{ customer.pk }}</td>
+
+                <td>{{ customer.code }}</td>
+                <td>{{ customer.name }}</td>
+                <td>{{ customer.date_of_birth|default_if_none:"" }}</td>
+                <td>{{ customer.address }}</td>
+                <td>{{ customer.city }}</td>
+            </tr>
+           {% endfor %}
+        </tbody>
+    </table>
+    </div>
+  </section>
+  <section class="records-panel" aria-labelledby="rental_table_title">
+    <div class="records-panel-header">
+      <h2 id="rental_table_title">Rentals</h2>
+      <div class="records-toolbar">
+        {% if perms.wideoteka_app.add_rental %}<button id="create_rental" type="button" class="btn btn-success"{% if not selected_customer %} disabled{% endif %}><i class="fa fa-plus" aria-hidden="true"></i> New rental</button>{% endif %}
+        {% if perms.wideoteka_app.change_rental %}<button id="edit_rental" type="button" class="btn btn-outline-success" disabled><i class="fa fa-pencil" aria-hidden="true"></i> Edit rental</button>{% endif %}
+        {% if perms.wideoteka_app.delete_rental %}<button id="delete_rental" type="button" class="btn btn-outline-danger" disabled><i class="fa fa-trash-o" aria-hidden="true"></i> Delete rental</button>{% endif %}
+        {% if can_view_reports %}<button id="print_rental_report" type="button" class="btn btn-outline-success"{% if not rentals %} disabled{% endif %}><i class="fa fa-file-pdf-o" aria-hidden="true"></i> Rental report</button>{% endif %}
+      </div>
+    </div>
+    <p id="rental_status" class="text-danger" role="status"></p>
+    {% if can_view_rentals %}
+    <div class="table-responsive">
+    <table id="table_2" class = "table table-bordered table-hover">
+        <thead>
+            <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Movie title</th>
+                <th scope="col">Rental date</th>
+                <th scope="col">Rental days</th>
+                <th scope="col">Return date</th>
+                <th scope="col">Returned</th>
+            </tr>
+        </thead>
+        <tbody id="tbody2">
+            {% for rental in rentals %}
+            <tr>
+                <td>{{ rental.id }}</td>
+                <td>{{ rental.movie }}</td>
+                
+                <td>{{ rental.rental_date }}</td>
+                <td>{{ rental.rental_days }}</td>
+
+                <td>{{ rental.return_date|default_if_none:"" }}</td>
+                <td>
+                    <input type="checkbox" disabled {% if rental.is_returned %} checked {% endif %}>
+                </td>
+                
+            </tr>
+           {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}
+
+{% block javascript %}
+<script>
+    $(function () {
+        const customerTable = $("#table_1").DataTable({
+            columnDefs: [{ targets: 0, visible: false }],
+            language: {
+                info: "Showing _START_ to _END_ of _TOTAL_",
+                lengthMenu: "_MENU_ customers per page",
+                search: "Search"
+            },
+            order: [[2, "asc"]],
+            search: { search: $("#table_1").attr("data-search-term") }
+        });
+        const rentalTable = $("#table_2").length ? $("#table_2").DataTable({ layout: { topEnd: null } }) : null;
+
+        let customerId = $("#tbody1 tr.selected").attr("data-customer-id");
+        let rentalId;
+        let rentalRequest;
+
+        function formatDate(date) {
+            return date ? date.split("-").reverse().join(".") : "";
+        }
+
+        function rentalRow(rental) {
+            const row = $("<tr>");
+            const days = new Intl.NumberFormat("en").format(rental.rental_days);
+            for (const value of [
+                rental.id, rental.movie__title, formatDate(rental.rental_date),
+                days, formatDate(rental.return_date)
+            ]) {
+                $("<td>").text(value).appendTo(row);
+            }
+            $("<td>").append(
+                $("<input>", { type: "checkbox", disabled: true, checked: rental.is_returned })
+            ).appendTo(row);
+            return row[0];
+        }
+
+        $("#table_1 tbody").on("click", "tr", function () {
+            const nextCustomerId = $(this).attr("data-customer-id");
+            if (!nextCustomerId) {
+                return;
+            }
+            customerId = nextCustomerId;
+            rentalId = undefined;
+            $(this).addClass("selected").siblings().removeClass("selected");
+            $("#edit_customer, #create_rental").prop("disabled", false);
+            $("#delete_customer").prop("disabled", this.dataset.hasRentals === "true");
+            if (!rentalTable) return;
+            $("#edit_rental, #delete_rental, #print_rental_report").prop("disabled", true);
+            $("#rental_status").empty();
+            rentalTable.clear().draw();
+
+            if (rentalRequest) {
+                rentalRequest.abort();
+            }
+            rentalRequest = $.ajax({
+                url: "{% url 'home' %}",
+                data: { customer_id: customerId },
+                dataType: "json"
+            }).done(function (rentals) {
+                rentalTable.rows.add(rentals.map(rentalRow)).draw();
+                $("#print_rental_report").prop("disabled", rentals.length === 0);
+            }).fail(function (_, status) {
+                if (status !== "abort") {
+                    $("#rental_status").text("Could not load rentals. Select the customer to retry.");
+                }
+            });
+        });
+
+        $("#table_2 tbody").on("click", "tr", function () {
+            const data = rentalTable.row(this).data();
+            if (!data) {
+                return;
+            }
+            rentalId = data[0];
+            $(this).addClass("selected").siblings().removeClass("selected");
+            $("#edit_rental, #delete_rental").prop("disabled", false);
+        });
+
+        $("#edit_customer").on("click", () => location.href = "/edit/" + customerId + "/");
+        $("#delete_customer").on("click", () => location.href = "/delete/" + customerId + "/");
+        $("#print_rental_report").on("click", () => location.href = "/pdf/" + customerId + "/");
+        $("#create_rental").on("click", () => location.href = "/newp/" + customerId + "/");
+        $("#edit_rental").on("click", () => location.href = "/editp/" + rentalId + "/");
+        $("#delete_rental").on("click", () => location.href = "/deletep/" + rentalId + "/");
+    });
+</script>
+{% endblock %}

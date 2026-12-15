@@ -1,0 +1,12 @@
+from django.conf import settings
+DATE_FORMAT = "d.m.Y"
+DATETIME_FORMAT = "d.m.Y H.i"
+TIME_FORMAT = "H:i"
+
+DATE_INPUT_FORMAT = ["%d.%m.%Y"]
+DATETIME_INPUT_FORMAT = ["%d.%m.%Y %H:%M"]
+
+#USE_THOUSAND_SEPARATOR = True
+DECIMAL_SEPATATOR = ','
+THOUSAND_SEPARATOR = '.'
+NUMBER_GRUPING = 3

@@ -1,0 +1,67 @@
+/* test radi
+h1 {
+   color: red;
+}
+   */
+
+table.dataTable tr td, table.dataTable tr th {
+    padding: 0px !important;
+    margin: 0px !important;
+}
+
+/* ne radi
+.dataTables_wrapper .dataTables_paginate .paginate_button {
+    min-width: 0.2em !important;
+}
+/*
+
+
+/* ne rdi
+table {
+    border-spacing: 0px;
+}
+*/
+
+/* ne radi
+.dataTables_paginate ul li {
+    padding: 0px !important;
+    margin: 0px !important;
+    border: 0px !important;
+}
+    */
+
+/*
+datatable td {
+    white-space: nowrap;
+    color: red;
+    
+}
+*/
+
+/* ne radi
+div.dataTables_wrappe, div.dataTables_info {
+    padding: 0px;
+}
+*/
+
+/*radi color ali ne radi padding*/
+/*
+table.dataTable {
+    color: red;
+    padding: 0px;
+    white-space: nowrap;
+}
+*/
+
+
+/*
+table.dataTable tbody td {
+    padding: 0px;
+}
+*/
+
+/*
+table.dataTable thead th, table.dataTable thead td {
+    padding: 0px;
+}
+*/

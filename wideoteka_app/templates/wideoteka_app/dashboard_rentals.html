@@ -1,0 +1,19 @@
+<div class="table-responsive dashboard-table">
+  <table class="table align-middle mb-0">
+    <thead>
+      <tr><th scope="col">Movie</th><th scope="col">Customer</th><th scope="col">{{ date_heading }}</th><th scope="col">Status</th></tr>
+    </thead>
+    <tbody id="dashboard_{{ table_key }}">
+      {% for row in rows %}
+        <tr>
+          <td>{{ row.movie__title }}</td>
+          <td>{{ row.customer__name }}</td>
+          <td>{% if table_key == "overdue" %}{{ row.due_on }}{% else %}{{ row.rental_date }}{% endif %}</td>
+          <td>{% if table_key == "overdue" %}Overdue{% elif row.is_returned %}Returned{% else %}Active{% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="text-muted">{% if table_key == "overdue" %}No overdue rentals.{% else %}No rentals yet.{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load static %}
+{% block styles %}
+<link rel="stylesheet" href="{% static 'wideoteka_app/css/dashboard.css' %}">
+{% endblock %}
+{% block content %}
+<main class="club-dashboard container-fluid" id="club_dashboard" data-refresh-url="{% url 'dashboard_data' %}">
+  <header class="dashboard-header">
+    <div>
+      <h1>Dashboard</h1>
+      <p id="dashboard_status" role="status">Automatically refreshes every 15 seconds.</p>
+    </div>
+    {% if can_add_customer or can_add_movie or can_add_rental %}
+    <section class="dashboard-actions" aria-labelledby="quick_actions_title">
+      <h2 id="quick_actions_title">Quick Actions</h2>
+      <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+        {% if can_add_customer %}
+          <a class="btn btn-light" href="{% url 'create_customer' 0 %}"><i class="fa fa-plus" aria-hidden="true"></i> New customer</a>
+        {% endif %}
+        {% if can_add_movie %}
+          <a class="btn btn-light" href="{% url 'admin:wideoteka_app_movie_add' %}"><i class="fa fa-plus" aria-hidden="true"></i> New movie</a>
+        {% endif %}
+        {% if can_add_rental and rental_customers %}
+          <form id="quick_rental" class="dashboard-rental-form">
+            <label class="visually-hidden" for="rental_customer">Customer for new rental</label>
+            <select required class="form-select" id="rental_customer">
+              <option value="">Select customer</option>
+              {% for customer in rental_customers %}
+                <option value="{% url 'create_rental' customer.pk %}">{{ customer.name }}</option>
+              {% endfor %}
+            </select>
+            <button class="btn btn-light" type="submit">New rental</button>
+          </form>
+        {% endif %}
+      </div>
+    </section>
+    {% endif %}
+  </header>
+
+  <section class="dashboard-metrics" aria-label="Club statistics">
+    {% for key, label, icon, value in metrics %}
+    <article class="dashboard-metric{% if key == 'overdue_rentals' %} metric-overdue{% endif %}">
+      <span class="metric-icon"><i class="fa fa-{{ icon }}" aria-hidden="true"></i></span>
+      <h2>{{ label }}</h2>
+      <strong data-metric="{{ key }}">{{ value }}</strong>
+    </article>
+    {% endfor %}
+  </section>
+
+  <section class="dashboard-grid" aria-label="Rental and catalog charts">
+    {% for key, title in chart_titles %}
+    <article class="dashboard-panel">
+      <h2>{{ title }}</h2>
+      <div class="dashboard-chart">
+        <canvas id="chart_{{ key }}" role="img" aria-label="{{ title }}"></canvas>
+        <p class="chart-empty text-muted" hidden>No data to display.</p>
+      </div>
+    </article>
+    {% endfor %}
+  </section>
+
+  {% if can_view_rental_details %}
+  <section class="dashboard-grid" aria-label="Rental activity">
+    <article class="dashboard-panel">
+      <h2>Latest 5 Rentals</h2>
+      {% include "wideoteka_app/dashboard_rentals.html" with rows=snapshot.recent table_key="recent" date_heading="Rental date" %}
+    </article>
+    <article class="dashboard-panel">
+      <h2>Overdue Rentals</h2>
+      {% include "wideoteka_app/dashboard_rentals.html" with rows=snapshot.overdue table_key="overdue" date_heading="Due date" %}
+    </article>
+  </section>
+
+  {% endif %}
+  <details class="dashboard-panel dashboard-permissions">
+    <summary>Permissions <span>{{ permissions|length }}</span></summary>
+    <ul>
+      {% for permission in permissions %}
+        <li><code>{{ permission }}</code></li>
+      {% empty %}
+        <li>No permissions assigned.</li>
+      {% endfor %}
+    </ul>
+  </details>
+  {{ snapshot|json_script:"dashboard_initial_data" }}
+</main>
+{% endblock %}
+{% block javascript %}
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+<script defer src="{% static 'wideoteka_app/js/dashboard.js' %}"></script>
+{% endblock %}

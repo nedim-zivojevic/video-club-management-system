@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load static %}
+{% block styles %}
+<link rel="stylesheet" href="{% static 'wideoteka_app/css/customers.css' %}">
+{% endblock %}
+{% block content %}
+<main class="records-page records-form-page container-fluid">
+  <header class="records-header">
+    <h1>{% block record_title %}{% endblock %}</h1>
+    <a class="btn btn-outline-light" id="return_home" href="{% block back_url %}{% url 'home' %}{% endblock %}">
+      <i class="fa fa-arrow-left" aria-hidden="true"></i> Back to Customers
+    </a>
+  </header>
+  <section class="records-panel records-form-panel" aria-label="Record details">
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'info' }}" role="status">{{ message }}</div>
+    {% endfor %}
+    {% if button_text == "Delete" %}
+      <div class="alert alert-warning" role="alert">
+        Review the record before deleting it. This action cannot be undone.
+      </div>
+    {% endif %}
+    <form method="post" class="record-form">
+      {% csrf_token %}
+      <div class="record-fields">
+        {{ form.as_div }}
+      </div>
+      {{ form.media }}
+      <div class="record-form-actions">
+        <button type="submit" class="btn {% if button_text == 'Delete' %}btn-danger{% else %}btn-success{% endif %}">
+          {% if button_text == "Delete" %}<i class="fa fa-trash-o" aria-hidden="true"></i> Delete record
+          {% else %}<i class="fa fa-check" aria-hidden="true"></i> {% if button_text == "Edit" %}Save changes{% else %}Save record{% endif %}
+          {% endif %}
+        </button>
+      </div>
+    </form>
+  </section>
+</main>
+{% endblock %}

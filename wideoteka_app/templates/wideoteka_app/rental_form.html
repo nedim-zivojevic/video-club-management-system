@@ -1,0 +1,3 @@
+{% extends "wideoteka_app/record_form.html" %}
+{% block record_title %}{% if button_text == "Edit" %}Edit rental{% elif button_text == "Delete" %}Delete rental{% else %}New rental{% endif %}{% endblock %}
+{% block back_url %}{% if customer_id %}{% url 'return_to_home' customer_id %}{% else %}{% url 'home' %}{% endif %}{% endblock %}
