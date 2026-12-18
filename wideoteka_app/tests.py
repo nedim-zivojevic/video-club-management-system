@@ -5,7 +5,7 @@ from django.contrib.admin.models import LogEntry
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
 from django.test import TestCase, TransactionTestCase
@@ -381,6 +381,44 @@ class VideoClubTests(TestCase):
         }).status_code, 403)
         self.assertTrue(Customer.objects.filter(pk=self.customer.pk).exists())
         self.assertTrue(Rental.objects.filter(pk=self.rental.pk).exists())
+
+
+class DemoUsersTests(TestCase):
+    def test_command_requires_explicit_demo_environment(self):
+        with patch.dict("os.environ", {"VIDEO_CLUB_DEMO": "0"}):
+            with self.assertRaises(CommandError):
+                call_command("seed_demo_users")
+        self.assertFalse(get_user_model().objects.exists())
+
+    @patch("wideoteka_app.management.commands.seed_demo_users.require_local_demo_database")
+    def test_demo_roles_and_existing_users_are_preserved(self, guard):
+        call_command("seed_demo_users")
+        admin, manager, employee = [
+            get_user_model().objects.get(username=name)
+            for name in ("demo-admin", "demo-manager", "demo-employee")
+        ]
+        original = list(get_user_model().objects.values_list("username", "password"))
+        with self.assertRaises(CommandError):
+            call_command("seed_demo_users")
+        self.assertEqual(list(get_user_model().objects.values_list("username", "password")), original)
+        self.assertTrue(admin.is_staff and admin.is_superuser)
+        self.assertTrue(manager.is_staff and not manager.is_superuser)
+        self.assertFalse(employee.is_staff or employee.is_superuser)
+        for user, password, dashboard_status, admin_status in (
+            (admin, "DemoAdmin123!", 200, 200),
+            (manager, "DemoManager123!", 200, 200),
+            (employee, "DemoEmployee123!", 403, 403),
+        ):
+            with self.subTest(username=user.username):
+                self.assertTrue(self.client.login(username=user.username, password=password))
+                self.assertEqual(self.client.get(reverse("home")).status_code, 200)
+                self.assertEqual(self.client.get(reverse("dashboard")).status_code, dashboard_status)
+                self.assertEqual(self.client.get(reverse("admin:index")).status_code, admin_status)
+                self.client.logout()
+        self.assertTrue(manager.has_perm("wideoteka_app.delete_rental"))
+        self.assertFalse(manager.has_perm("auth.change_user"))
+        self.assertTrue(employee.has_perm("wideoteka_app.change_rental"))
+        self.assertFalse(employee.has_perm("wideoteka_app.delete_customer"))
 
 
 class EnglishMigrationTests(TransactionTestCase):

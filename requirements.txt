@@ -1,13 +1,15 @@
-# Tested with Python 3.13. Includes pinned transitive dependencies.
+# Application dependencies (Python 3.13)
+Django==5.2
+django-bootstrap-datepicker-plus==5.0.5
+reportlab==5.1.3
+
+# Pinned runtime dependencies
 annotated-types==0.7.0
 asgiref==3.8.1
 charset-normalizer==3.5.3
-django-bootstrap-datepicker-plus==5.0.5
-Django==5.2
 pillow==13.0.0
 pydantic==2.11.7
 pydantic_core==2.33.2
-reportlab==5.1.3
 sqlparse==0.5.3
 typing-inspection==0.4.1
 typing_extensions==4.15.0

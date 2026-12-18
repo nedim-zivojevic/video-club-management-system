@@ -19,10 +19,12 @@ from .ip_address import get_ip_address
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-secret_key_file = BASE_DIR / ".django-secret-key"
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "").strip()
-if not SECRET_KEY and secret_key_file.is_file():
-    SECRET_KEY = secret_key_file.read_text(encoding="utf-8").strip()
+if not SECRET_KEY:
+    try:
+        SECRET_KEY = (BASE_DIR / ".django-secret-key").read_text(encoding="utf-8-sig").strip()
+    except FileNotFoundError:
+        pass
 if not SECRET_KEY:
     raise ImproperlyConfigured("Set DJANGO_SECRET_KEY or create a local .django-secret-key file.")
 
