@@ -29,6 +29,7 @@ Install Python 3.13 with pip and virtual environment support. Use a modern brows
 3. Run these commands in the same PowerShell window.
 
 ```powershell
+cd video-club-management-system-main
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m pip check
